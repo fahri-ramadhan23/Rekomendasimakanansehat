@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ABC Meal Planner — Rencana Makan Optimal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <!-- CDN Tabler versi stabil & kompatibel -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.1/dist/tabler-icons.min.css"
+    />
+    <style>
+      :root {
+        --bg: #f7f5f0;
+        --surface: #ffffff;
+        --border: #e8e4dc;
+        --text: #1a1814;
+        --text-muted: #7a7570;
+        --accent: #2d6a4f;
+        --accent-light: #d8f0e4;
+        --accent-text: #1b4332;
+        --amber: #d4810a;
+        --amber-light: #fef3c7;
+        --amber-text: #92400e;
+        --coral: #c84b31;
+        --coral-light: #fee2d5;
+        --blue: #1e5fad;
+        --blue-light: #dbeafe;
+        --radius: 12px;
+        --radius-sm: 8px;
+        --font: "Plus Jakarta Sans", sans-serif;
+        --mono: "DM Mono", monospace;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* ========== BODY DENGAN GRADIEN MODERN ========== */
+      body {
+        font-family: var(--font);
+        color: var(--text);
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at top left, #dbeafe 0%, transparent 25%),
+          radial-gradient(circle at top right, #dcfce7 0%, transparent 25%),
+          radial-gradient(circle at bottom left, #fde68a 0%, transparent 20%),
+          radial-gradient(circle at bottom right, #fbcfe8 0%, transparent 20%),
+          #f8fafc;
+      }
+
+      /* ========== HEADER GRADIENT + EFEK BLUR ========== */
+      .header {
+        background: linear-gradient(135deg, #2563eb, #06b6d4, #10b981);
+        padding: 3rem 1.5rem 2.5rem;
+        text-align: center;
+        border-radius: 0 0 28px 28px;
+        box-shadow: 0 10px 35px rgba(37, 99, 235, 0.25);
+        position: relative;
+        overflow: hidden;
+      }
+      .header::before {
+        content: "";
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        top: -220px;
+        right: -100px;
+      }
+      .header::after {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.06);
+        bottom: -180px;
+        left: -100px;
+      }
+      .header-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        padding: 4px 14px;
+        border-radius: 99px;
+        margin-bottom: 12px;
+        text-transform: uppercase;
+        backdrop-filter: blur(4px);
+      }
+      .header h1 {
+        color: #fff;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 6px;
+        letter-spacing: -0.3px;
+      }
+      .header p {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 15px;
+      }
+
+      /* Animasi terbang untuk bee chips */
+      @keyframes fly {
+        0% {
+          transform: translateX(0);
+        }
+        50% {
+          transform: translateX(15px) translateY(-8px);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+      .bee-chip {
+        animation: fly 3s infinite ease-in-out;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        font-size: 12px;
+        padding: 5px 14px;
+        border-radius: 99px;
+      }
+      .bee-row {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+
+      /* ========== LAYOUT DASHBOARD LEBAR ========== */
+      .main {
+        width: 95%;
+        max-width: 1700px;
+        margin: auto;
+        padding: 2rem 0 4rem;
+      }
+      .dashboard-layout {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 20px;
+      }
+      @media (max-width: 1200px) {
+        .dashboard-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ========== CARD GLASSMORPHISM ========== */
+      .card {
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        border-radius: 24px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+        transition:
+          transform 0.25s ease,
+          box-shadow 0.25s ease;
+      }
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 20px 30px rgba(0, 0, 0, 0.1);
+      }
+      .card-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .card-title i {
+        font-size: 18px;
+        color: var(--accent);
+      }
+
+      /* ========== FORM & TAB ========== */
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .form-group label {
+        font-size: 13px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+      .form-group input {
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        font-family: var(--font);
+        font-size: 14px;
+        color: var(--text);
+        background: #fff;
+        outline: none;
+        transition: all 0.2s;
+      }
+      .form-group input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(45, 106, 79, 0.1);
+      }
+
+      .profil-tabs {
+        display: flex;
+        gap: 10px;
+        margin-top: 6px;
+      }
+      .profil-tab {
+        flex: 1;
+        padding: 10px 6px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--bg);
+        font-family: var(--font);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.15s;
+      }
+      .profil-tab i {
+        display: block;
+        font-size: 20px;
+        margin-bottom: 5px;
+      }
+      .profil-tab.active {
+        background: var(--accent-light);
+        border-color: var(--accent);
+        color: var(--accent-text);
+        transform: scale(0.98);
+      }
+
+      /* ========== MENU GRID MODERN ========== */
+      .menu-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+      .cat-tabs {
+        display: flex;
+        gap: 8px;
+      }
+      .toggle-btn {
+        padding: 8px 18px;
+        border: 1px solid var(--border);
+        border-radius: 40px;
+        background: white;
+        font-family: var(--font);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all 0.15s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .toggle-btn.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .sel-actions {
+        display: flex;
+        gap: 8px;
+      }
+      .sel-btn {
+        padding: 7px 16px;
+        border: 1px solid var(--border);
+        border-radius: 40px;
+        background: white;
+        font-family: var(--font);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .sel-btn:hover {
+        background: var(--accent-light);
+        border-color: var(--accent);
+        color: var(--accent-text);
+      }
+
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+      }
+      .menu-item {
+        background: white;
+        border: none;
+        border-radius: 20px;
+        padding: 14px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        cursor: pointer;
+      }
+      .menu-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 25px rgba(37, 99, 235, 0.12);
+      }
+      .menu-item.selected {
+        background: var(--accent-light);
+        border: 1px solid var(--accent);
+      }
+      .food-icon-wrap {
+        width: 54px;
+        height: 54px;
+        border: none;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #2563eb, #10b981);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+      }
+      .food-icon-wrap i {
+        color: white;
+        font-size: 28px;
+      }
+      .food-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        margin-top: 4px;
+      }
+      .food-meta {
+        font-size: 11px;
+        color: var(--text-muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 5px;
+      }
+      .food-tag {
+        background: #f1f5f9;
+        border-radius: 40px;
+        padding: 3px 8px;
+        font-weight: 500;
+      }
+
+      .sel-count {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      /* metric warna berbeda */
+      .metric-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 1.5rem;
+      }
+      .metric {
+        border-radius: 20px;
+        padding: 14px 12px;
+        text-align: center;
+        background: #f8fafc;
+        transition: all 0.2s;
+      }
+      .metric:nth-child(1) {
+        background: #dbeafe;
+      }
+      .metric:nth-child(2) {
+        background: #fef3c7;
+      }
+      .metric:nth-child(3) {
+        background: #dcfce7;
+      }
+      .metric:nth-child(4) {
+        background: #ede9fe;
+      }
+      .metric-icon {
+        font-size: 24px;
+        margin-bottom: 6px;
+      }
+      .metric-val {
+        font-size: 24px;
+        font-weight: 800;
+        font-family: var(--mono);
+      }
+      .metric-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      /* meal sections */
+      .meal-sections {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 1.5rem;
+      }
+      .meal-section {
+        background: #fff;
+        border-radius: 20px;
+        padding: 14px;
+        border: 1px solid #e2e8f0;
+      }
+      .meal-section-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 10px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .meal-food {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid #eef2ff;
+      }
+      .meal-food-icon {
+        width: 36px;
+        height: 36px;
+        background: #e0f2fe;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .meal-food-name {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      /* nutrisi bar */
+      .nutri-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .nutri-label {
+        width: 100px;
+        font-size: 13px;
+        color: #334155;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .nutri-bar-bg {
+        flex: 1;
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .nutri-bar-fill {
+        height: 100%;
+        border-radius: 10px;
+        transition: width 0.6s;
+      }
+
+      /* tabel iterasi */
+      .iter-table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      th {
+        text-align: left;
+        padding: 10px;
+        background: #f1f5f9;
+        border-radius: 12px;
+      }
+      td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .best-row td {
+        background: #d1fae5;
+        font-weight: bold;
+        border-radius: 12px;
+      }
+      .best-badge {
+        background: #2d6a4f;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 99px;
+        font-size: 9px;
+        margin-left: 6px;
+      }
+
+      /* proses abc */
+      .stage-item {
+        display: flex;
+        gap: 12px;
+        background: #f9fafb;
+        border-radius: 20px;
+        padding: 12px;
+        margin-bottom: 10px;
+        opacity: 0.5;
+        transition: all 0.2s;
+      }
+      .stage-item.active {
+        opacity: 1;
+        background: #e0f2fe;
+        border-left: 4px solid #2d6a4f;
+      }
+      .progress-track {
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 20px;
+      }
+      .progress-fill {
+        background: #2d6a4f;
+        border-radius: 20px;
+      }
+      .iter-log {
+        background: #0f172a;
+        color: #a5f3c3;
+        font-family: monospace;
+        border-radius: 16px;
+        padding: 12px;
+        font-size: 11px;
+        max-height: 130px;
+        overflow: auto;
+      }
+
+      .warn {
+        background: #fef9c3;
+        border-radius: 60px;
+        padding: 12px 18px;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .warn.show {
+        display: flex;
+      }
+      .run-btn {
+        background: linear-gradient(135deg, #2d6a4f, #1b4332);
+        border: none;
+        padding: 14px;
+        border-radius: 60px;
+        font-weight: 700;
+        color: white;
+        width: 100%;
+        font-size: 16px;
+        cursor: pointer;
+        margin-bottom: 20px;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .run-btn:hover {
+        transform: scale(0.98);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      /* tambahan fine-tune */
+      @media (max-width: 760px) {
+        .meal-sections {
+          grid-template-columns: 1fr;
+        }
+        .metric-row {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="header-badge">
+        <i class="ti ti-chart-dots-3"></i> Kecerdasan Komputasional
+      </div>
+      <h1>ABC Meal Planner</h1>
+      <p>Artificial Bee Colony mencari rencana makan harian yang optimal</p>
+      <div class="bee-row">
+        <span class="bee-chip"><i class="ti ti-tool"></i> Employed Bee</span>
+        <span class="bee-chip"><i class="ti ti-eye"></i> Onlooker Bee</span>
+        <span class="bee-chip"><i class="ti ti-telescope"></i> Scout Bee</span>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="dashboard-layout">
+        <!-- KOLOM KIRI: Pengaturan + Pilih Menu + Proses -->
+        <div>
+          <!-- PENGATURAN -->
+          <div class="card">
+            <div class="card-title">
+              <i class="ti ti-adjustments-horizontal"></i> Pengaturan Target
+            </div>
+            <div class="form-grid" style="margin-bottom: 1rem">
+              <div class="form-group">
+                <label>Target kalori / hari (kkal)</label>
+                <input
+                  type="number"
+                  id="target-kal"
+                  value="2000"
+                  min="1200"
+                  max="3500"
+                  step="50"
+                />
+              </div>
+              <div class="form-group">
+                <label>Budget makan / hari (Rp)</label>
+                <input
+                  type="number"
+                  id="target-budget"
+                  value="50000"
+                  min="15000"
+                  max="200000"
+                  step="5000"
+                />
+              </div>
+              <div class="form-group">
+                <label>Target protein (gram)</label>
+                <input
+                  type="number"
+                  id="target-protein"
+                  value="60"
+                  min="30"
+                  max="200"
+                  step="5"
+                />
+              </div>
+              <div class="form-group">
+                <label>Jumlah iterasi ABC</label>
+                <input
+                  type="number"
+                  id="iter-count"
+                  value="15"
+                  min="5"
+                  max="50"
+                  step="5"
+                />
+              </div>
+            </div>
+            <div class="card-title" style="margin-bottom: 8px">
+              <i class="ti ti-target"></i> Profil Diet
+            </div>
+            <div class="profil-tabs">
+              <button class="profil-tab active" data-profil="seimbang">
+                <i class="ti ti-scale"></i>Seimbang
+              </button>
+              <button class="profil-tab" data-profil="hemat">
+                <i class="ti ti-coin"></i>Hemat
+              </button>
+              <button class="profil-tab" data-profil="highprotein">
+                <i class="ti ti-barbell"></i>High Protein
+              </button>
+              <button class="profil-tab" data-profil="vegetarian">
+                <i class="ti ti-leaf"></i>Vegetarian
+              </button>
+            </div>
+          </div>
+
+          <!-- PILIH MENU -->
+          <div class="card">
+            <div class="card-title">
+              <i class="ti ti-tools-kitchen-2"></i> Pilih Menu Tersedia
+            </div>
+            <div class="menu-toolbar">
+              <div class="cat-tabs">
+                <button class="toggle-btn active" data-cat="indonesia">
+                  <i class="ti ti-building-mosque"></i> Indonesia
+                </button>
+                <button class="toggle-btn" data-cat="umum">
+                  <i class="ti ti-world"></i> Umum
+                </button>
+                <button class="toggle-btn" data-cat="semua">
+                  <i class="ti ti-layout-grid"></i> Semua
+                </button>
+              </div>
+              <div class="sel-actions">
+                <button class="sel-btn" id="btn-select-all">
+                  <i class="ti ti-checkbox"></i> Pilih Semua
+                </button>
+                <button class="sel-btn" id="btn-clear-all">
+                  <i class="ti ti-square"></i> Hapus Semua
+                </button>
+              </div>
+            </div>
+            <div class="menu-grid" id="menu-grid"></div>
+            <div class="sel-count" id="selected-count">
+              <i class="ti ti-check"></i> <span id="sel-num">0</span> menu
+              dipilih
+            </div>
+          </div>
+
+          <div class="warn" id="warn">
+            <i class="ti ti-alert-triangle"></i> Pilih minimal 6 menu makanan
+            untuk hasil optimal!
+          </div>
+
+          <button class="run-btn" id="run-btn">
+            <i class="ti ti-player-play"></i> Jalankan Algoritma ABC
+          </button>
+
+          <!-- PROSES -->
+          <div class="card process-card" id="process-card">
+            <div class="card-title">
+              <i class="ti ti-refresh"></i> Proses Algoritma ABC
+            </div>
+            <div class="stage-list">
+              <div class="stage-item" id="stage-init">
+                <div class="stage-icon-wrap">
+                  <i class="ti ti-database"></i>
+                </div>
+                <div>
+                  <div class="stage-name">Inisialisasi Food Source</div>
+                  <div class="stage-desc">
+                    Membuat kombinasi menu awal secara acak
+                  </div>
+                </div>
+              </div>
+              <div class="stage-item" id="stage-employed">
+                <div class="stage-icon-wrap"><i class="ti ti-tool"></i></div>
+                <div>
+                  <div class="stage-name">Employed Bee — Eksplorasi Lokal</div>
+                  <div class="stage-desc" id="emp-desc">
+                    Mencari kombinasi menu baru
+                  </div>
+                </div>
+              </div>
+              <div class="stage-item" id="stage-onlooker">
+                <div class="stage-icon-wrap"><i class="ti ti-eye"></i></div>
+                <div>
+                  <div class="stage-name">
+                    Onlooker Bee — Seleksi Probabilistik
+                  </div>
+                  <div class="stage-desc" id="onl-desc">
+                    Memilih food source terbaik
+                  </div>
+                </div>
+              </div>
+              <div class="stage-item" id="stage-scout">
+                <div class="stage-icon-wrap">
+                  <i class="ti ti-telescope"></i>
+                </div>
+                <div>
+                  <div class="stage-name">Scout Bee — Pencarian Global</div>
+                  <div class="stage-desc">Mengganti solusi stagnan</div>
+                </div>
+              </div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-label">
+                <span id="iter-label">Iterasi 0</span
+                ><span id="iter-fitness">Fitness: —</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+              </div>
+            </div>
+            <div class="iter-log" id="iter-log">Memulai algoritma...</div>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: HASIL + TABEL -->
+        <div>
+          <div class="card result-card" id="result-card">
+            <div class="card-title">
+              <i class="ti ti-circle-check"></i> Hasil Rencana Makan Optimal
+            </div>
+            <div class="metric-row">
+              <div class="metric">
+                <div class="metric-icon"><i class="ti ti-flame"></i></div>
+                <div class="metric-val" id="res-kal">—</div>
+                <div class="metric-label">Kalori (kkal)</div>
+              </div>
+              <div class="metric">
+                <div class="metric-icon"><i class="ti ti-wallet"></i></div>
+                <div class="metric-val" id="res-budget">—</div>
+                <div class="metric-label">Total biaya</div>
+              </div>
+              <div class="metric">
+                <div class="metric-icon"><i class="ti ti-meat"></i></div>
+                <div class="metric-val" id="res-protein">—</div>
+                <div class="metric-label">Protein (gram)</div>
+              </div>
+              <div class="metric">
+                <div class="metric-icon"><i class="ti ti-chart-line"></i></div>
+                <div class="metric-val" id="res-fitness">—</div>
+                <div class="metric-label">Fitness score</div>
+              </div>
+            </div>
+            <div class="section-label">
+              <i class="ti ti-clock"></i> Pembagian Waktu Makan
+            </div>
+            <div class="meal-sections" id="meal-sections"></div>
+            <div class="section-label">
+              <i class="ti ti-chart-bar"></i> Distribusi Nutrisi
+            </div>
+            <div id="nutri-section"></div>
+          </div>
+
+          <div class="card result-card" id="table-card">
+            <div class="card-title">
+              <i class="ti ti-table"></i> Tabel Iterasi ABC
+            </div>
+            <div class="iter-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Iter</th>
+                    <th>Fase</th>
+                    <th>Fitness</th>
+                    <th>Kalori</th>
+                    <th>Budget</th>
+                    <th>Protein</th>
+                    <th>Scout</th>
+                  </tr>
+                </thead>
+                <tbody id="iter-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // *** PERBAIKAN DATABASE IKON (menggunakan ikon Tabler yang valid) ***
+      const makananDB = [
+        {
+          id: 1,
+          nama: "Nasi putih",
+          ikon: "ti-bowl",
+          kat: "indonesia",
+          kal: 260,
+          protein: 5,
+          karbo: 57,
+          lemak: 0.5,
+          harga: 3000,
+        },
+        {
+          id: 2,
+          nama: "Ayam goreng",
+          ikon: "ti-drumstick",
+          kat: "indonesia",
+          kal: 300,
+          protein: 30,
+          karbo: 8,
+          lemak: 14,
+          harga: 15000,
+        },
+        {
+          id: 3,
+          nama: "Tempe goreng",
+          ikon: "ti-squares",
+          kat: "indonesia",
+          kal: 200,
+          protein: 14,
+          karbo: 15,
+          lemak: 8,
+          harga: 4000,
+        },
+        {
+          id: 4,
+          nama: "Tahu goreng",
+          ikon: "ti-cube",
+          kat: "indonesia",
+          kal: 150,
+          protein: 10,
+          karbo: 9,
+          lemak: 7,
+          harga: 3000,
+        },
+        {
+          id: 5,
+          nama: "Sayur bayam",
+          ikon: "ti-plant",
+          kat: "indonesia",
+          kal: 50,
+          protein: 3,
+          karbo: 7,
+          lemak: 0.5,
+          harga: 5000,
+        },
+        {
+          id: 6,
+          nama: "Ikan bakar",
+          ikon: "ti-fish",
+          kat: "indonesia",
+          kal: 250,
+          protein: 35,
+          karbo: 0,
+          lemak: 8,
+          harga: 18000,
+        },
+        {
+          id: 7,
+          nama: "Soto ayam",
+          ikon: "ti-bowl-spoon",
+          kat: "indonesia",
+          kal: 320,
+          protein: 22,
+          karbo: 30,
+          lemak: 10,
+          harga: 14000,
+        },
+        {
+          id: 8,
+          nama: "Gado-gado",
+          ikon: "ti-salad",
+          kat: "indonesia",
+          kal: 280,
+          protein: 12,
+          karbo: 28,
+          lemak: 13,
+          harga: 12000,
+        },
+        {
+          id: 9,
+          nama: "Rendang",
+          ikon: "ti-steak",
+          kat: "indonesia",
+          kal: 400,
+          protein: 35,
+          karbo: 6,
+          lemak: 25,
+          harga: 25000,
+        },
+        {
+          id: 10,
+          nama: "Pisang",
+          ikon: "ti-apple",
+          kat: "indonesia",
+          kal: 90,
+          protein: 1,
+          karbo: 23,
+          lemak: 0.3,
+          harga: 3000,
+        },
+        {
+          id: 11,
+          nama: "Teh manis",
+          ikon: "ti-mug",
+          kat: "indonesia",
+          kal: 80,
+          protein: 0,
+          karbo: 20,
+          lemak: 0,
+          harga: 3000,
+        },
+        {
+          id: 12,
+          nama: "Pecel lele",
+          ikon: "ti-fish",
+          kat: "indonesia",
+          kal: 350,
+          protein: 28,
+          karbo: 20,
+          lemak: 16,
+          harga: 16000,
+        },
+        {
+          id: 13,
+          nama: "Telur rebus",
+          ikon: "ti-egg",
+          kat: "umum",
+          kal: 155,
+          protein: 13,
+          karbo: 1,
+          lemak: 11,
+          harga: 4000,
+        },
+        {
+          id: 14,
+          nama: "Roti gandum",
+          ikon: "ti-bread",
+          kat: "umum",
+          kal: 130,
+          protein: 5,
+          karbo: 25,
+          lemak: 2,
+          harga: 5000,
+        },
+        {
+          id: 15,
+          nama: "Salad sayur",
+          ikon: "ti-salad",
+          kat: "umum",
+          kal: 80,
+          protein: 3,
+          karbo: 12,
+          lemak: 2,
+          harga: 15000,
+        },
+        {
+          id: 16,
+          nama: "Yogurt",
+          ikon: "ti-bottle",
+          kat: "umum",
+          kal: 100,
+          protein: 10,
+          karbo: 12,
+          lemak: 2,
+          harga: 10000,
+        },
+        {
+          id: 17,
+          nama: "Dada ayam",
+          ikon: "ti-drumstick",
+          kat: "umum",
+          kal: 165,
+          protein: 31,
+          karbo: 0,
+          lemak: 4,
+          harga: 18000,
+        },
+        {
+          id: 18,
+          nama: "Oatmeal",
+          ikon: "ti-bowl-spoon",
+          kat: "umum",
+          kal: 150,
+          protein: 5,
+          karbo: 27,
+          lemak: 3,
+          harga: 8000,
+        },
+        {
+          id: 19,
+          nama: "Jeruk",
+          ikon: "ti-apple",
+          kat: "umum",
+          kal: 60,
+          protein: 1,
+          karbo: 15,
+          lemak: 0.2,
+          harga: 5000,
+        },
+        {
+          id: 20,
+          nama: "Alpukat",
+          ikon: "ti-leaf",
+          kat: "umum",
+          kal: 160,
+          protein: 2,
+          karbo: 9,
+          lemak: 15,
+          harga: 8000,
+        },
+        {
+          id: 21,
+          nama: "Kacang almond",
+          ikon: "ti-seedling",
+          kat: "umum",
+          kal: 170,
+          protein: 6,
+          karbo: 6,
+          lemak: 15,
+          harga: 12000,
+        },
+        {
+          id: 22,
+          nama: "Susu UHT",
+          ikon: "ti-bottle",
+          kat: "umum",
+          kal: 120,
+          protein: 6,
+          karbo: 12,
+          lemak: 5,
+          harga: 6000,
+        },
+        {
+          id: 23,
+          nama: "Tuna kaleng",
+          ikon: "ti-fish",
+          kat: "umum",
+          kal: 130,
+          protein: 29,
+          karbo: 0,
+          lemak: 1,
+          harga: 10000,
+        },
+        {
+          id: 24,
+          nama: "Kentang rebus",
+          ikon: "ti-plant-2",
+          kat: "umum",
+          kal: 130,
+          protein: 3,
+          karbo: 30,
+          lemak: 0.1,
+          harga: 5000,
+        },
+      ];
+
+      const profilConfig = {
+        seimbang: {
+          kalW: 0.3,
+          budgetW: 0.3,
+          proteinW: 0.2,
+          karboW: 0.1,
+          lemakW: 0.1,
+        },
+        hemat: {
+          kalW: 0.2,
+          budgetW: 0.5,
+          proteinW: 0.15,
+          karboW: 0.1,
+          lemakW: 0.05,
+        },
+        highprotein: {
+          kalW: 0.2,
+          budgetW: 0.2,
+          proteinW: 0.5,
+          karboW: 0.05,
+          lemakW: 0.05,
+        },
+        vegetarian: {
+          kalW: 0.3,
+          budgetW: 0.3,
+          proteinW: 0.2,
+          karboW: 0.15,
+          lemakW: 0.05,
+        },
+      };
+
+      let selectedMenu = new Set();
+      let currentProfil = "seimbang";
+      let currentCat = "indonesia";
+
+      function getVisiblePool() {
+        if (currentCat === "semua") return makananDB;
+        return makananDB.filter((m) => m.kat === currentCat);
+      }
+
+      function renderMenu() {
+        const list = getVisiblePool();
+        const grid = document.getElementById("menu-grid");
+        grid.innerHTML = list
+          .map(
+            (m) => `
+    <div class="menu-item${selectedMenu.has(m.id) ? " selected" : ""}" data-id="${m.id}">
+      <div class="food-icon-wrap"><i class="ti ${m.ikon}" aria-hidden="true"></i></div>
+      <div class="food-name">${m.nama}</div>
+      <div class="food-meta">
+        <span class="food-tag">${m.kal} kkal</span>
+        <span class="food-tag">P ${m.protein}g</span>
+        <span class="food-tag">Rp${(m.harga / 1000).toFixed(0)}k</span>
+      </div>
+    </div>
+  `,
+          )
+          .join("");
+        grid.querySelectorAll(".menu-item").forEach((el) => {
+          el.addEventListener("click", () => {
+            const id = parseInt(el.dataset.id);
+            selectedMenu.has(id)
+              ? selectedMenu.delete(id)
+              : selectedMenu.add(id);
+            renderMenu(); // re-render biar update gaya
+            updateSelCount();
+          });
+        });
+      }
+
+      function updateSelCount() {
+        document.getElementById("sel-num").textContent = selectedMenu.size;
+      }
+
+      // tabs kategori & profil
+      document.querySelectorAll(".toggle-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          document
+            .querySelectorAll(".toggle-btn")
+            .forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          currentCat = b.dataset.cat;
+          renderMenu();
+        });
+      });
+      document.querySelectorAll(".profil-tab").forEach((b) => {
+        b.addEventListener("click", () => {
+          document
+            .querySelectorAll(".profil-tab")
+            .forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          currentProfil = b.dataset.profil;
+        });
+      });
+      document
+        .getElementById("btn-select-all")
+        .addEventListener("click", () => {
+          getVisiblePool().forEach((m) => selectedMenu.add(m.id));
+          renderMenu();
+          updateSelCount();
+        });
+      document.getElementById("btn-clear-all").addEventListener("click", () => {
+        getVisiblePool().forEach((m) => selectedMenu.delete(m.id));
+        renderMenu();
+        updateSelCount();
+      });
+      makananDB
+        .filter((m) => m.kat === "indonesia")
+        .forEach((m) => selectedMenu.add(m.id));
+      renderMenu();
+      updateSelCount();
+
+      // === ALGORITMA ABC ===
+      function randKombinasi(pool, n) {
+        return [...pool].sort(() => Math.random() - 0.5).slice(0, n);
+      }
+      function hitungFitness(kombinasi, tKal, tBudget, tProtein, profil) {
+        const pw = profilConfig[profil];
+        const tK = kombinasi.reduce((s, m) => s + m.kal, 0);
+        const tB = kombinasi.reduce((s, m) => s + m.harga, 0);
+        const tP = kombinasi.reduce((s, m) => s + m.protein, 0);
+        const tKarbo = kombinasi.reduce((s, m) => s + m.karbo, 0);
+        const tLemak = kombinasi.reduce((s, m) => s + m.lemak, 0);
+        const kalScore = 1 - Math.min(Math.abs(tK - tKal) / tKal, 1);
+        const budgetScore =
+          tB <= tBudget ? 1 : Math.max(0, 1 - (tB - tBudget) / tBudget);
+        const protScore = Math.min(tP / tProtein, 1);
+        const karboScore = Math.min(tKarbo / ((tKal * 0.5) / 4), 1);
+        const lemakScore =
+          1 -
+          Math.min(Math.abs(tLemak - (tKal * 0.3) / 9) / ((tKal * 0.3) / 9), 1);
+        return {
+          fitness:
+            pw.kalW * kalScore +
+            pw.budgetW * budgetScore +
+            pw.proteinW * protScore +
+            pw.karboW * karboScore +
+            pw.lemakW * lemakScore,
+          totalKal: tK,
+          totalBudget: tB,
+          totalProtein: tP,
+          totalKarbo: tKarbo,
+          totalLemak: tLemak,
+        };
+      }
+      function neighborMutasi(kombinasi, pool) {
+        const newK = [...kombinasi];
+        const idx = Math.floor(Math.random() * newK.length);
+        const avail = pool.filter((m) => !newK.find((k) => k.id === m.id));
+        if (avail.length > 0)
+          newK[idx] = avail[Math.floor(Math.random() * avail.length)];
+        return newK;
+      }
+      function sleep(ms) {
+        return new Promise((r) => setTimeout(r, ms));
+      }
+      const stages = [
+        "stage-init",
+        "stage-employed",
+        "stage-onlooker",
+        "stage-scout",
+      ];
+      function setStage(activeId) {
+        stages.forEach((s, i) => {
+          const el = document.getElementById(s);
+          el.classList.remove("active", "done");
+          const ai = stages.indexOf(activeId);
+          if (i < ai) el.classList.add("done");
+          else if (i === ai) el.classList.add("active");
+        });
+      }
+      function addLog(msg) {
+        const log = document.getElementById("iter-log");
+        log.textContent += "\n" + msg;
+        log.scrollTop = log.scrollHeight;
+      }
+
+      document.getElementById("run-btn").addEventListener("click", async () => {
+        const pool = makananDB.filter((m) => selectedMenu.has(m.id));
+        if (pool.length < 6) {
+          document.getElementById("warn").classList.add("show");
+          return;
+        }
+        document.getElementById("warn").classList.remove("show");
+        const tKal = parseInt(document.getElementById("target-kal").value);
+        const tBudget = parseInt(
+          document.getElementById("target-budget").value,
+        );
+        const tProt = parseInt(document.getElementById("target-protein").value);
+        const totalIt = parseInt(document.getElementById("iter-count").value);
+        const profil = currentProfil;
+        const colSize = 12,
+          limit = 4,
+          menuN = Math.min(pool.length, 6);
+        document.getElementById("run-btn").disabled = true;
+        document.getElementById("process-card").classList.add("show");
+        document.getElementById("result-card").classList.remove("show");
+        document.getElementById("table-card").classList.remove("show");
+        document.getElementById("iter-tbody").innerHTML = "";
+        document.getElementById("iter-log").innerHTML =
+          "Memulai algoritma ABC...";
+        document.getElementById("progress-fill").style.width = "0%";
+        await sleep(200);
+        setStage("stage-init");
+        addLog("[INIT] Membuat 12 food source awal...");
+        let colony = Array.from({ length: colSize }, () => ({
+          kombinasi: randKombinasi(pool, menuN),
+          trial: 0,
+        }));
+        let bestSol = null,
+          bestFit = -1;
+        const iterRows = [];
+        for (let it = 1; it <= totalIt; it++) {
+          document.getElementById("iter-label").innerHTML =
+            `Iterasi ${it} / ${totalIt}`;
+          document.getElementById("progress-fill").style.width =
+            `${(it / totalIt) * 100}%`;
+          setStage("stage-employed");
+          document.getElementById("emp-desc").innerHTML =
+            `Iterasi ${it}: eksplorasi lokal`;
+          addLog(`[IT ${it}] Employed bee: mencari tetangga...`);
+          await sleep(100);
+          colony.forEach((bee, i) => {
+            const cand = neighborMutasi(bee.kombinasi, pool);
+            const fc = hitungFitness(cand, tKal, tBudget, tProt, profil);
+            const fo = hitungFitness(
+              bee.kombinasi,
+              tKal,
+              tBudget,
+              tProt,
+              profil,
+            );
+            if (fc.fitness > fo.fitness) {
+              colony[i].kombinasi = cand;
+              colony[i].trial = 0;
+            } else colony[i].trial++;
+          });
+          setStage("stage-onlooker");
+          const fits = colony.map(
+            (b) =>
+              hitungFitness(b.kombinasi, tKal, tBudget, tProt, profil).fitness,
+          );
+          const sumF = fits.reduce((a, b) => a + b, 0);
+          const probs = fits.map((f) => f / sumF);
+          document.getElementById("onl-desc").innerHTML =
+            `Prob maks: ${(Math.max(...probs) * 100).toFixed(1)}%`;
+          addLog(`[IT ${it}] Onlooker: seleksi probabilitas...`);
+          await sleep(100);
+          for (let j = 0; j < colSize; j++) {
+            let r = Math.random(),
+              cumul = 0,
+              sel = 0;
+            for (let k = 0; k < probs.length; k++) {
+              cumul += probs[k];
+              if (r <= cumul) {
+                sel = k;
+                break;
+              }
+            }
+            const cand = neighborMutasi(colony[sel].kombinasi, pool);
+            const fc = hitungFitness(cand, tKal, tBudget, tProt, profil);
+            const fo = hitungFitness(
+              colony[sel].kombinasi,
+              tKal,
+              tBudget,
+              tProt,
+              profil,
+            );
+            if (fc.fitness > fo.fitness) {
+              colony[sel].kombinasi = cand;
+              colony[sel].trial = 0;
+            }
+          }
+          setStage("stage-scout");
+          let scoutN = 0;
+          colony.forEach((bee, i) => {
+            if (bee.trial > limit) {
+              colony[i] = { kombinasi: randKombinasi(pool, menuN), trial: 0 };
+              scoutN++;
+            }
+          });
+          if (scoutN > 0)
+            addLog(`[IT ${it}] Scout bee: ${scoutN} solusi diganti.`);
+          const iF = colony.map((b) =>
+            hitungFitness(b.kombinasi, tKal, tBudget, tProt, profil),
+          );
+          const bi = iF.reduce(
+            (a, b, i) => (b.fitness > iF[a].fitness ? i : a),
+            0,
+          );
+          const ib = iF[bi];
+          if (ib.fitness > bestFit) {
+            bestFit = ib.fitness;
+            bestSol = { kombinasi: [...colony[bi].kombinasi], ...ib };
+          }
+          document.getElementById("iter-fitness").innerHTML =
+            `Fitness: ${bestFit.toFixed(4)}`;
+          iterRows.push({
+            it,
+            fase:
+              it <= totalIt / 3
+                ? "Eksplorasi"
+                : it <= (2 * totalIt) / 3
+                  ? "Intensifikasi"
+                  : "Konvergensi",
+            fitness: ib.fitness.toFixed(4),
+            kal: Math.round(ib.totalKal),
+            budget: "Rp" + (ib.totalBudget / 1000).toFixed(0) + "k",
+            protein: ib.totalProtein.toFixed(0) + "g",
+            scout: scoutN,
+          });
+          addLog(
+            `[IT ${it}] Best fitness = ${bestFit.toFixed(4)} | Kalori = ${Math.round(bestSol.totalKal)}`,
+          );
+        }
+        const tbody = document.getElementById("iter-tbody");
+        const bF = Math.max(...iterRows.map((r) => parseFloat(r.fitness)));
+        iterRows.forEach((row) => {
+          const tr = document.createElement("tr");
+          if (parseFloat(row.fitness) === bF) tr.className = "best-row";
+          tr.innerHTML = `<td>${row.it}</td><td>${row.fase}</td><td>${row.fitness}${parseFloat(row.fitness) === bF ? '<span class="best-badge">Best</span>' : ""}</td><td>${row.kal}</td><td>${row.budget}</td><td>${row.protein}</td><td>${row.scout}</td>`;
+          tbody.appendChild(tr);
+        });
+        document.getElementById("res-kal").innerHTML = Math.round(
+          bestSol.totalKal,
+        );
+        document.getElementById("res-budget").innerHTML =
+          "Rp" + (bestSol.totalBudget / 1000).toFixed(0) + "k";
+        document.getElementById("res-protein").innerHTML =
+          bestSol.totalProtein.toFixed(0) + "g";
+        document.getElementById("res-fitness").innerHTML =
+          bestSol.fitness.toFixed(4);
+        const k = bestSol.kombinasi;
+        const sarapan = k.slice(0, Math.ceil(k.length / 3));
+        const siang = k.slice(
+          Math.ceil(k.length / 3),
+          Math.ceil((2 * k.length) / 3),
+        );
+        const malam = k.slice(Math.ceil((2 * k.length) / 3));
+        function renderMeal(foods, title, icon) {
+          return `<div class="meal-section"><div class="meal-section-title"><i class="ti ${icon}"></i>${title}</div>${foods.map((f) => `<div class="meal-food"><div class="meal-food-icon"><i class="ti ${f.ikon}"></i></div><div><div class="meal-food-name">${f.nama}</div><div class="meal-food-kal">${f.kal} kkal · P:${f.protein}g · Rp${(f.harga / 1000).toFixed(0)}k</div></div></div>`).join("")}</div>`;
+        }
+        document.getElementById("meal-sections").innerHTML =
+          renderMeal(sarapan, "Sarapan", "ti-sunrise") +
+          renderMeal(siang, "Makan Siang", "ti-sun") +
+          renderMeal(malam, "Makan Malam", "ti-moon");
+        const nutris = [
+          {
+            label: "Kalori",
+            icon: "ti-flame",
+            val: Math.round(bestSol.totalKal),
+            unit: "kkal",
+            color: "#2D6A4F",
+            max: tKal * 1.3,
+          },
+          {
+            label: "Protein",
+            icon: "ti-meat",
+            val: bestSol.totalProtein,
+            unit: "g",
+            color: "#1E5FAD",
+            max: tProt * 1.5,
+          },
+          {
+            label: "Karbohidrat",
+            icon: "ti-wheat",
+            val: bestSol.totalKarbo,
+            unit: "g",
+            color: "#D4810A",
+            max: (tKal * 0.6) / 4,
+          },
+          {
+            label: "Lemak",
+            icon: "ti-droplet",
+            val: bestSol.totalLemak,
+            unit: "g",
+            color: "#C84B31",
+            max: (tKal * 0.4) / 9,
+          },
+        ];
+        document.getElementById("nutri-section").innerHTML = nutris
+          .map((n) => {
+            const pct = Math.min((n.val / n.max) * 100, 100).toFixed(0);
+            return `<div class="nutri-row"><span class="nutri-label"><i class="ti ${n.icon}"></i>${n.label}</span><div class="nutri-bar-bg"><div class="nutri-bar-fill" style="width:${pct}%;background:${n.color}"></div></div><span class="nutri-val">${n.val.toFixed(0)} ${n.unit}</span></div>`;
+          })
+          .join("");
+        document.getElementById("result-card").classList.add("show");
+        document.getElementById("table-card").classList.add("show");
+        document.getElementById("run-btn").disabled = false;
+        addLog("\n✨ Selesai! Rencana makan optimal ditemukan.");
+      });
+    </script>
+  </body>
+</html>
